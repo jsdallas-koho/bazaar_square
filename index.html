@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Square 会計の練習｜ダラス日本人会バザー2026</title>
+<style>
+:root { --ink:#1d2433; --navy:#23305a; --accent:#c8553d; --ok:#2e7d4f; --bg:#eef0f4; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; height:100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; color: var(--ink); background: var(--bg); }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- 全体レイアウト ---------- */
+#app { display:flex; min-height:100%; }
+#panel { width: 360px; flex: none; background:#fff; border-right:1px solid #d8dce5; display:flex; flex-direction:column; max-height:100vh; position:sticky; top:0; }
+#stage { flex:1; display:flex; align-items:flex-start; justify-content:center; gap:28px; padding:20px; min-width:0; }
+@media (max-width: 900px) {
+  #app { flex-direction:column; }
+  #panel { width:auto; max-height:none; position:static; border-right:0; border-bottom:1px solid #d8dce5; }
+  #stage { flex-direction:column; align-items:center; padding:10px 8px 24px; gap:12px; }
+}
+.p-head { padding:14px 16px 10px; border-bottom:1px solid #eceef3; }
+.p-head .kicker { font-size:12px; color:#5a6480; }
+.p-head h1 { font-size:18px; margin:2px 0 0; color: var(--navy); }
+.p-body { padding:12px 16px 16px; overflow:auto; flex:1; }
+.story { background:#fff8e8; border:1px solid #f0d9a0; border-radius:10px; padding:10px 12px; margin:0 0 12px; font-size:15px; line-height:1.55; }
+.story b { color:#8a4b00; }
+.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+.steps li { position:relative; padding:8px 10px 8px 38px; border-radius:8px; margin:3px 0; font-size:14.5px; line-height:1.45; color:#8a90a0; }
+.steps li::before { counter-increment:s; content:counter(s); position:absolute; left:8px; top:8px; width:22px; height:22px; border-radius:50%; background:#e3e6ee; color:#5a6480; font-size:12px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.steps li.done { color:#5a6480; }
+.steps li.done::before { content:"✓"; background: var(--ok); color:#fff; }
+.steps li.cur { background:#eaf0ff; color: var(--ink); font-weight:600; }
+.steps li.cur::before { background: var(--navy); color:#fff; }
+.p-foot { padding:10px 16px 14px; border-top:1px solid #eceef3; display:flex; gap:8px; flex-wrap:wrap; }
+.btn { border:1px solid #c9cfdc; background:#fff; border-radius:8px; padding:8px 12px; font-size:14px; }
+.btn.primary { background: var(--navy); color:#fff; border-color: var(--navy); }
+.btn.big { padding:14px 16px; font-size:16px; width:100%; text-align:left; margin:6px 0; display:flex; justify-content:space-between; align-items:center; }
+.btn.big small { color:#5a6480; font-size:12px; }
+.lesson-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; border:1px solid #dde1ea; background:#fff; border-radius:10px; margin:6px 0; font-size:14.5px; }
+.lesson-row .mark { width:24px; height:24px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; background:#e3e6ee; color:#5a6480; }
+.lesson-row.done .mark { background: var(--ok); color:#fff; }
+.lesson-row .tag { margin-left:auto; font-size:11px; color:#5a6480; background:#f0f2f7; border-radius:20px; padding:2px 8px; white-space:nowrap; }
+.note { font-size:12px; color:#5a6480; line-height:1.5; margin-top:12px; }
+.rule { border-left:4px solid var(--accent); background:#fff4f0; padding:8px 10px; border-radius:6px; font-size:13.5px; line-height:1.5; margin:8px 0; }
+.quiz-q { font-size:16px; font-weight:700; margin:6px 0 10px; line-height:1.5; }
+.quiz-opt { display:block; width:100%; text-align:left; border:1.5px solid #c9cfdc; background:#fff; border-radius:10px; padding:12px; margin:8px 0; font-size:15px; line-height:1.45; }
+.quiz-opt.right { border-color: var(--ok); background:#eefaf2; }
+.quiz-opt.wrong { border-color: var(--accent); background:#fff1ee; }
+.quiz-exp { font-size:14px; line-height:1.55; background:#f4f6fb; border-radius:8px; padding:10px 12px; }
+.complete { text-align:center; padding:8px 0 4px; }
+.complete .big { font-size:40px; }
+
+/* ---------- iPad ---------- */
+.dev-wrap { position:relative; flex:none; }
+.ipad { position:absolute; left:0; top:0; width:894px; height:1172px; transform-origin: 0 0; background:#1b1c1f; border-radius:46px; padding:30px; box-shadow: 0 20px 50px rgba(20,30,60,.28), inset 0 0 0 2px #3a3c42; }
+.screen { position:relative; width:834px; height:1112px; background:#fff; border-radius:18px; overflow:hidden; font-size:17px; user-select:none; -webkit-user-select:none; }
+.reader-wrap { flex:none; display:flex; flex-direction:column; align-items:center; gap:10px; max-width:250px; }
+.p-body .btn.blink { width:calc(100% - 16px); margin:12px 8px; }
+
+/* ステータスバー */
+.sb { position:absolute; left:0; top:0; right:0; height:52px; background:#000; color:#fff; font-size:15px; z-index:5; }
+.sb .l { position:absolute; left:8px; top:7px; font-weight:600; }
+.sb .r { position:absolute; right:10px; top:7px; font-weight:600; }
+.sb .r2 { position:absolute; right:14px; top:33px; font-size:12px; }
+.sb.home { background:transparent; }
+.sb.offline { background:#ffd34d; color:#222; }
+.sb.offline .r2 { display:none; }
+.sb .banner { position:absolute; left:0; right:0; top:32px; text-align:center; font-size:12.5px; }
+
+/* 上のタブ */
+.tabs { position:absolute; top:52px; left:0; right:0; height:72px; display:flex; align-items:center; padding:0 110px 0 14px; gap:6px; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab { border:0; background:none; font-size:18px; padding:10px 9px; color:#333; }
+.tab.on { text-decoration: underline; text-underline-offset:6px; text-decoration-thickness:2px; font-weight:600; }
+.tab-icons { position:absolute; top:52px; right:0; height:72px; width:110px; display:flex; align-items:center; justify-content:space-around; background:#fff; }
+.ico { width:30px; height:30px; display:inline-block; }
+
+/* グリッド */
+.grid { position:absolute; top:124px; left:16px; right:16px; display:grid; grid-template-columns: repeat(5, 147px); column-gap:16px; row-gap:17px; }
+.tile { width:147px; height:153px; border:0; padding:0; background:#f2f3f5; border-radius:2px; position:relative; overflow:hidden; }
+.tile.item { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.18); }
+.tile .im { height:122px; background:#939ba3; color:#fff; font-size:40px; display:flex; align-items:center; justify-content:center; letter-spacing:1px; }
+.tile .lb { height:31px; font-size:15.5px; display:flex; align-items:center; justify-content:center; padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tile .lb span { overflow:hidden; text-overflow:ellipsis; }
+.tile:active .im { filter:brightness(.85); }
+
+/* 売上を確認 */
+.review { position:absolute; left:16px; right:16px; top:982px; height:66px; border:0; border-radius:33px; background:#111; color:#fff; font-size:17px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.review small { font-size:11.5px; opacity:.85; margin-top:2px; }
+.bnav { position:absolute; left:0; right:0; bottom:0; height:56px; border-top:1px solid #e6e6e6; background:#fff; display:flex; justify-content:center; gap:14px; align-items:center; }
+.bnav button { border:0; background:none; font-size:15px; padding:8px 14px; border-radius:10px; display:flex; align-items:center; gap:8px; }
+.bnav button.on { background:#efefef; }
+
+/* ライブラリ */
+.list { position:absolute; top:124px; left:0; right:0; bottom:140px; overflow-y:auto; }
+.list.full { top:124px; }
+.row { display:flex; align-items:center; height:64px; border:0; border-bottom:1px solid #e4e4e4; background:#fff; width:100%; padding:0; text-align:left; }
+.row .ab { width:64px; height:64px; flex:none; background:#8f969e; color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; }
+.row .ab.sys { background:#5f6368; font-size:20px; }
+.row .tx { flex:1; padding:0 16px; font-size:18px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.row .tx small { display:block; font-size:13px; font-weight:400; color:#666; }
+.row .pr { padding-right:16px; font-size:18px; color:#333; white-space:nowrap; }
+.row .chev { padding-right:14px; color:#888; font-size:22px; }
+.row.dis .tx { font-weight:400; }
+.gap { height:16px; background:#f2f3f5; }
+.dhead { position:absolute; top:52px; left:0; right:0; height:72px; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:600; background:#fff; }
+.dhead .back { position:absolute; left:10px; top:14px; border:0; background:none; font-size:34px; padding:0 12px; line-height:1; }
+
+/* キーパッド */
+.keypad-tab { position:absolute; top:124px; left:0; right:0; bottom:140px; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:60px; }
+
+/* モーダル */
+.dim { position:absolute; inset:0; background:rgba(0,0,0,.58); z-index:10; }
+.card { position:absolute; left:85px; width:664px; background:#fff; border-radius:16px; z-index:11; }
+.xbtn { width:46px; height:46px; border-radius:50%; background:#f0f0f0; border:0; font-size:24px; display:flex; align-items:center; justify-content:center; }
+.numpad { display:grid; grid-template-columns: repeat(3, 138px) 138px; grid-template-rows: repeat(4, 80px); gap:16px; padding:0 32px 24px; }
+.numpad button { border:0; border-radius:40px; background:#f0f0f0; font-size:30px; font-weight:700; }
+.numpad .del { grid-column:4; grid-row:1 / span 2; border-radius:28px; font-size:30px; }
+.numpad .ok { grid-column:4; grid-row:3 / span 2; border-radius:28px; background:#111; color:#fff; font-size:44px; }
+.numpad .zero { grid-column: span 2; }
+.vargrid { display:grid; grid-template-columns: repeat(4, 144px); gap:8px; padding:0 32px; }
+.vbtn { height:96px; border:2px solid transparent; background:#f0f0f0; border-radius:6px; text-align:left; padding:0 12px; font-size:17px; }
+.vbtn small { display:block; font-size:14px; margin-top:4px; }
+.vbtn.sel { border-color:#111; }
+.stepper { display:flex; align-items:center; border:1px solid #ccc; border-radius:24px; height:48px; padding:0 6px; gap:8px; }
+.stepper button { width:32px; height:32px; border-radius:50%; border:0; background:#f0f0f0; font-size:20px; }
+.donebtn { height:48px; padding:0 24px; border-radius:24px; border:0; background:#111; color:#fff; font-size:17px; }
+
+/* カート */
+.sheet { position:absolute; left:0; right:0; top:92px; bottom:0; background:#fff; border-radius:20px 20px 0 0; z-index:11; box-shadow:0 -4px 20px rgba(0,0,0,.2); }
+.sheet .grab { position:absolute; top:-12px; left:50%; width:56px; height:5px; border-radius:3px; background:#bbb; transform:translateX(-50%); }
+.sheet .hd { height:72px; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:600; position:relative; }
+.sheet .hd .x { position:absolute; left:16px; top:24px; width:26px; height:26px; border-radius:50%; background:#eee; border:0; font-size:13px; }
+.sheet .hd .more { position:absolute; right:12px; top:18px; border:0; background:none; font-size:24px; letter-spacing:1px; }
+.cust { margin:0 80px; height:64px; background:#f2f3f5; display:flex; align-items:center; padding:0 10px; font-size:19px; gap:14px; border-radius:2px; }
+.cust .c { width:40px; height:40px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.cline { margin:0 80px; display:flex; justify-content:space-between; align-items:flex-start; padding:26px 0 6px; border:0; background:none; width:674px; font-size:18px; text-align:left; }
+.cline b { font-weight:700; }
+.cline small { display:block; color:#666; font-size:14px; font-weight:400; margin-top:3px; }
+.disc { margin:14px 80px 0; padding-top:14px; border-top:2px solid #e6e6e6; width:32px; }
+.disc span { display:block; width:400px; font-size:18px; padding-top:4px; }
+.chargebar { position:absolute; left:80px; right:80px; bottom:16px; height:60px; background:#111; color:#fff; border:0; font-size:20px; font-weight:700; }
+.menu { position:absolute; right:8px; top:64px; width:288px; background:#fff; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.18); z-index:13; }
+.menu button { display:block; width:100%; border:0; background:none; text-align:left; padding:20px 24px; font-size:19px; }
+
+/* 決済画面 */
+.pay { position:absolute; inset:52px 0 0 0; background:#fff; z-index:12; }
+.pay .x { position:absolute; left:16px; top:14px; border:0; background:none; font-size:44px; line-height:1; font-weight:200; padding:0 6px; }
+.pay .split { position:absolute; right:20px; top:24px; border:0; background:none; font-size:20px; text-decoration:underline; text-underline-offset:4px; }
+.pay .amt { position:absolute; top:390px; left:0; right:0; text-align:center; font-size:44px; font-weight:700; color:#3b4048; }
+.pay .msg { position:absolute; top:450px; left:0; right:0; text-align:center; font-size:24px; font-weight:600; color:#3b4048; }
+.pay .sub { position:absolute; top:486px; left:0; right:0; text-align:center; font-size:17px; color:#999; }
+.pay .opt { position:absolute; left:64px; right:64px; height:72px; border:0; border-top:1px solid #ddd; border-bottom:1px solid #ddd; background:none; text-align:left; font-size:19px; display:flex; align-items:center; justify-content:space-between; padding:0; }
+.pay .opt.dis { color:#aaa; }
+.pay.declined .msg { color:#c0392b; }
+.donepay { position:absolute; inset:52px 0 0 0; background:#fff; z-index:12; text-align:center; }
+.donepay .chk { width:120px; height:120px; border-radius:50%; background:#1a8f4f; color:#fff; font-size:70px; display:flex; align-items:center; justify-content:center; margin:230px auto 24px; }
+.donepay h2 { font-size:40px; margin:0; }
+.donepay p { font-size:20px; color:#555; margin:10px 0 40px; }
+.rbtn { display:block; width:520px; margin:12px auto; height:62px; border-radius:8px; border:1px solid #ccc; background:#fff; font-size:19px; }
+.rbtn.main { background:#111; color:#fff; border-color:#111; }
+
+/* お取引 */
+.tx-left { position:absolute; top:52px; left:0; width:278px; bottom:56px; border-right:1px solid #ddd; overflow-y:auto; }
+.tx-left .h { height:72px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; }
+.tx-left .srch { height:62px; display:flex; align-items:center; gap:10px; padding:0 22px; color:#999; font-size:18px; border-top:1px solid #eee; }
+.tx-left .date { background:#f2f3f5; padding:10px 16px; font-weight:600; font-size:17px; }
+.txr { display:flex; width:100%; border:0; border-bottom:1px solid #e6e6e6; background:#fff; text-align:left; padding:10px 14px; gap:10px; align-items:center; }
+.txr.sel { background:#353a43; color:#fff; }
+.txr .cardi { width:30px; height:20px; border:1.5px solid currentColor; border-radius:3px; font-size:8px; display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; }
+.txr .a { font-weight:700; font-size:18px; }
+.txr .n { font-size:14px; color:#666; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:130px; }
+.txr.sel .n { color:#ddd; }
+.txr .t { margin-left:auto; font-size:16px; color:#555; }
+.txr.sel .t { color:#ddd; }
+.tx-right { position:absolute; top:52px; left:279px; right:0; bottom:56px; overflow-y:auto; }
+.tx-right .h { height:72px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; border-bottom:1px solid #eee; }
+.tx-right .acts { display:flex; gap:20px; padding:50px 64px 30px; }
+.tx-right .acts button { flex:1; height:60px; border:0; background:#eee; font-size:18px; font-weight:600; }
+.sec { margin:0 64px; }
+.sec .st { display:flex; justify-content:space-between; font-size:21px; font-weight:600; padding:20px 0 14px; border-bottom:1px solid #ddd; }
+.sec .st span { font-size:16px; color:#666; font-weight:400; }
+.sec .li { display:flex; justify-content:space-between; padding:18px 0; border-bottom:1px solid #eee; font-size:18px; }
+.empty { color:#888; text-align:center; padding:60px 20px; font-size:17px; line-height:1.6; }
+
+/* 払い戻し */
+.rf { position:absolute; inset:52px 0 0 0; background:#fff; z-index:12; }
+.rf .hd { height:72px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; border-bottom:1px solid #eee; position:relative; }
+.rf .hd .x { position:absolute; left:16px; top:13px; }
+.rf .hd .next { position:absolute; right:16px; top:12px; height:48px; padding:0 22px; border-radius:24px; border:0; background:#111; color:#fff; font-size:17px; }
+.rf .hd .next:disabled { background:#bbb; }
+.seg { display:flex; margin:24px 64px; background:#f0f0f0; border-radius:10px; padding:4px; }
+.seg button { flex:1; height:44px; border:0; background:none; border-radius:8px; font-size:17px; }
+.seg button.on { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.15); font-weight:600; }
+.chkrow { display:flex; align-items:center; gap:16px; width:calc(100% - 128px); margin:0 64px; border:0; border-bottom:1px solid #eee; background:none; text-align:left; padding:18px 0; font-size:18px; }
+.chkrow .cb { width:28px; height:28px; border-radius:50%; border:2px solid #999; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px; }
+.chkrow.on .cb { background:#111; border-color:#111; }
+.chkrow .p { margin-left:auto; }
+.rf .submit { position:absolute; left:64px; right:64px; bottom:30px; height:64px; border:0; background:#111; color:#fff; font-size:20px; font-weight:700; border-radius:6px; }
+
+/* ホーム画面 */
+.home { position:absolute; inset:0; background: radial-gradient(circle at 30% 20%, #8fb5e8, #3f5fa3 55%, #24345e); }
+.apps { position:absolute; top:90px; left:60px; right:60px; display:grid; grid-template-columns: repeat(6, 1fr); row-gap:44px; }
+.app { border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:8px; color:#fff; font-size:14px; text-shadow:0 1px 2px rgba(0,0,0,.4); }
+.app .ai { width:84px; height:84px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:38px; box-shadow:0 3px 8px rgba(0,0,0,.25); }
+.sqlogo { width:84px; height:84px; border-radius:20px; background:#000; position:relative; }
+.sqlogo::before { content:""; position:absolute; left:19px; top:19px; width:46px; height:46px; border:6px solid #fff; border-radius:9px; box-sizing:border-box; }
+.sqlogo::after { content:""; position:absolute; left:35px; top:35px; width:14px; height:14px; background:#fff; border-radius:3px; }
+.dock { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); display:flex; gap:26px; padding:16px 26px; background:rgba(255,255,255,.28); border-radius:30px; }
+.splash { position:absolute; inset:0; background:#000; display:flex; align-items:center; justify-content:center; z-index:20; }
+.splash .sqlogo { transform:scale(1.6); }
+
+/* 強調・トースト */
+.hl { outline: 5px solid #ff8a00 !important; outline-offset: 3px; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { outline-color:#ff8a00; } 50% { outline-color:rgba(255,138,0,.25); } }
+.toast { position:absolute; left:50%; top:140px; transform:translateX(-50%); background:rgba(25,25,25,.93); color:#fff; padding:18px 26px; border-radius:14px; font-size:20px; z-index:40; max-width:640px; text-align:center; line-height:1.5; }
+.bigx { position:absolute; inset:0; z-index:45; background:rgba(255,255,255,.88); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.bigx .xx { font-size:330px; line-height:1; color:#d62d20; font-weight:900; }
+.bigx h2 { font-size:34px; margin:0 40px 12px; color:#b11e12; }
+.bigx p { font-size:22px; margin:0 60px 30px; line-height:1.55; color:#333; }
+.bigx button { font-size:22px; padding:14px 36px; border-radius:30px; border:0; background:#111; color:#fff; }
+
+/* カードリーダー（Square Reader 第2世代を簡略化して表現） */
+.reader { width:200px; height:200px; border-radius:30px; background: linear-gradient(160deg,#ffffff,#e9ebee); box-shadow: 0 10px 26px rgba(0,0,0,.22), inset 0 0 0 1px #d4d7dc; position:relative; border:0; padding:0; }
+.reader .leds { position:absolute; top:18px; left:50%; transform:translateX(-50%); display:flex; gap:12px; }
+.reader .leds i { width:12px; height:12px; border-radius:50%; background:#c9ccd1; display:block; transition:background .15s; }
+.reader .leds i.g { background:#19c25a; box-shadow:0 0 8px #19c25a; }
+.reader .leds i.r { background:#e43b2c; box-shadow:0 0 8px #e43b2c; }
+.reader .cl { position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); width:84px; height:84px; opacity:.35; transition:opacity .2s; }
+.reader.ready .cl { opacity:1; animation: glow 1.3s ease-in-out infinite; }
+@keyframes glow { 0%,100% { filter: drop-shadow(0 0 0 #19c25a);} 50% { filter: drop-shadow(0 0 8px #19c25a);} }
+.reader .slot { position:absolute; bottom:-4px; left:30px; right:30px; height:8px; background:#2b2e33; border-radius:0 0 4px 4px; }
+.reader-label { font-size:13px; color:#5a6480; text-align:center; line-height:1.4; }
+.ccard { position:absolute; width:170px; height:107px; border-radius:12px; background: linear-gradient(135deg,#27408b,#5a7fd6); color:#fff; font-size:13px; padding:12px 14px; box-shadow:0 8px 18px rgba(0,0,0,.3); pointer-events:none; z-index:95; transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ccard .chip { width:30px; height:22px; border-radius:4px; background:linear-gradient(135deg,#e8c66a,#b98f2e); margin:10px 0 14px; }
+.tapbtn { border:0; border-radius:12px; background:#19a34f; color:#fff; font-size:16px; padding:12px 16px; font-weight:700; box-shadow:0 4px 10px rgba(25,163,79,.3); }
+.tapbtn:disabled { background:#b8c2bb; box-shadow:none; }
+.mute { border:0; background:none; font-size:12px; color:#5a6480; text-decoration:underline; }
+.disclaim { font-size:11.5px; color:#6a7184; line-height:1.5; max-width:240px; }
+#mini { display:none; }
+.rw-title { display:none; }
+.blink { animation: blink .9s ease-in-out infinite; }
+@keyframes blink { 0%,100% { box-shadow:0 0 0 6px #ffd400, 0 0 18px 6px rgba(255,212,0,.7); } 50% { box-shadow:0 0 0 6px rgba(255,212,0,.15), 0 0 0 0 rgba(255,212,0,0); } }
+.donecover { position:absolute; inset:0; z-index:48; background:rgba(255,255,255,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.donecover .e { font-size:130px; line-height:1; }
+.donecover h2 { font-size:48px; margin:16px 0 8px; color:#1d2433; }
+.donecover p { font-size:22px; color:#555; margin:0 40px 40px; }
+.donecover .nx { font-size:28px; font-weight:700; padding:22px 40px; border-radius:16px; border:0; background:#111; color:#fff; max-width:700px; }
+.donecover .sub { margin-top:26px; font-size:20px; border:1px solid #bbb; background:#fff; border-radius:12px; padding:12px 26px; }
+@media (max-width: 900px) {
+  .disclaim { max-width:none; padding:0 10px; }
+  .reader-wrap { position:fixed; right:10px; bottom:14px; z-index:80; background:#fff; border-radius:18px; padding:10px 12px 12px; box-shadow:0 10px 34px rgba(0,0,0,.35); border:3px solid #19a34f; gap:8px; transform:translateX(140%); transition:transform .4s cubic-bezier(.2,.8,.2,1); }
+  body.paying .reader-wrap { transform:none; }
+  .rw-title { display:block; font-size:13px; font-weight:700; color:#19a34f; }
+  .reader-wrap .disclaim, .reader-wrap .mute { display:none; }
+  .tapbtn { font-size:14px; padding:10px 12px; }
+  .reader { width:120px; height:120px; border-radius:20px; }
+  .reader .leds { top:10px; gap:8px; } .reader .leds i { width:9px; height:9px; }
+  .reader .cl { width:54px; height:54px; }
+  .reader-label { display:none; }
+  #mini.on { display:block; position:sticky; top:0; z-index:60; width:100%; background:#eaf0ff; border:2px solid var(--navy); border-radius:10px; padding:8px 10px; font-size:14.5px; line-height:1.45; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+  #mini .n { display:inline-block; background:var(--navy); color:#fff; border-radius:10px; padding:0 7px; font-size:12px; margin-right:6px; }
+  #panel .steps { display:none; }
+  #panel .p-body { padding-bottom:6px; }
+  .ccard { width:110px; height:70px; font-size:10px; padding:8px; } .ccard .chip { width:20px; height:14px; margin:5px 0 8px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel"></aside>
+  <main id="stage">
+    <div id="mini"></div>
+    <div class="dev-wrap" id="devwrap"><div class="ipad" id="ipad"><div class="screen" id="screen"></div></div></div>
+    <div class="reader-wrap">
+      <div class="rw-title">💳 カードリーダー</div>
+      <button class="reader" id="reader" data-hl-ext="reader" aria-label="カードリーダー">
+        <div class="leds"><i></i><i></i><i></i><i></i></div>
+        <svg class="cl" viewBox="0 0 64 64" fill="none" stroke="#2b2e33" stroke-width="4" stroke-linecap="round"><path d="M22 18c6 8 6 20 0 28"/><path d="M32 12c9 12 9 28 0 40"/><path d="M42 6c12 16 12 36 0 52"/></svg>
+        <div class="slot"></div>
+      </button>
+      <div class="reader-label">Square Reader<br>（タッチ決済・ICチップ用。iPad と Bluetooth で接続）</div>
+      <button class="tapbtn" id="tapbtn" disabled>💳 お客さん役：カードをタッチ</button>
+      <button class="mute" id="mute">音：オン</button>
+      <div class="disclaim">この練習画面は、バザー用 iPad の実際の画面（12/3 撮影）と Square のヘルプをもとに再現したものです。決済完了・払い戻しの画面など一部は実物と表記・見た目が違うことがあります。本物の決済は行われません。</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const D = {"items": [{"id": "26-1-01", "name": "本 漫画・絵本 $3", "abbr": "本漫", "sec": 1, "kind": "single", "price": 3.0, "desc": "1冊$3（漫画・絵本）", "sku": "26-1-01", "vars": []}, {"id": "26-1-02", "name": "本 $1", "abbr": "本$", "sec": 1, "kind": "single", "price": 1.0, "desc": "1冊$1（漫画・絵本以外の本）", "sku": "26-1-02", "vars": []}, {"id": "26-1-03", "name": "【値引き①】本 5冊 $1", "abbr": "【値", "sec": 1, "kind": "single", "price": 1.0, "desc": "値引き①の時間帯：5冊で$1（1タップ＝5冊）", "sku": "26-1-03", "vars": []}, {"id": "26-1-04", "name": "【値引き②】本 10冊 $1", "abbr": "【値", "sec": 1, "kind": "single", "price": 1.0, "desc": "値引き②の時間帯：10冊で$1（1タップ＝10冊）", "sku": "26-1-04", "vars": []}, {"id": "26-1-05", "name": "本 カスタム価格", "abbr": "本カ", "sec": 1, "kind": "custom", "price": null, "desc": "上に無い金額のとき（全集・セット等）。金額を入力", "sku": "26-1-05", "vars": []}, {"id": "26-2-01", "name": "古着 詰め放題 1袋 $10", "abbr": "古着", "sec": 2, "kind": "single", "price": 10.0, "desc": "古着の詰め放題 1袋$10", "sku": "26-2-01", "vars": []}, {"id": "26-2-02", "name": "おもちゃ 小（青シール）$1", "abbr": "おも", "sec": 2, "kind": "single", "price": 1.0, "desc": "2025年の区分：小・青シール $1", "sku": "26-2-02", "vars": []}, {"id": "26-2-03", "name": "おもちゃ 中（オレンジシール）$5", "abbr": "おも", "sec": 2, "kind": "single", "price": 5.0, "desc": "2025年の区分：中・オレンジシール $5", "sku": "26-2-03", "vars": []}, {"id": "26-2-04", "name": "おもちゃ 大（シールなし）$10", "abbr": "おも", "sec": 2, "kind": "single", "price": 10.0, "desc": "2025年の区分：大・テープ無し $10", "sku": "26-2-04", "vars": []}, {"id": "26-2-05", "name": "おもちゃ 袋入り $5", "abbr": "おも", "sec": 2, "kind": "single", "price": 5.0, "desc": "2025年の区分：袋入り $5", "sku": "26-2-05", "vars": []}, {"id": "26-2-06", "name": "古着・おもちゃ カスタム価格", "abbr": "古着", "sec": 2, "kind": "custom", "price": null, "desc": "値札の金額を入力（自転車・チャイルドシート・ランドセル・スポーツ用品など、値引き後の金額も）", "sku": "26-2-06", "vars": []}, {"id": "26-3-01", "name": "Mitsui Bussan Logistics ギフトカード", "abbr": "Mi", "sec": 3, "kind": "single", "price": 80.0, "desc": "ギフトカード／$100分 × 2枚／抽選", "sku": "26-3-01", "vars": []}, {"id": "26-3-02", "name": "Target eギフトカード", "abbr": "Ta", "sec": 3, "kind": "single", "price": 40.0, "desc": "ギフトカード／$50分 × 1枚／抽選", "sku": "26-3-02", "vars": []}, {"id": "26-3-03", "name": "James and Mariana Richmond Amazonギフトカード", "abbr": "Ja", "sec": 3, "kind": "single", "price": 20.0, "desc": "ギフトカード／$25分 × 3枚／抽選", "sku": "26-3-03", "vars": []}, {"id": "26-3-04", "name": "Takumi Hachi お食事券", "abbr": "Ta", "sec": 3, "kind": "single", "price": 40.0, "desc": "お食事券／$50分 × 10枚／抽選／デジタルクーポン", "sku": "26-3-04", "vars": []}, {"id": "26-3-05", "name": "Ebesu Robata & Sushi ギフト券", "abbr": "Eb", "sec": 3, "kind": "single", "price": 80.0, "desc": "お食事券／$100分 × 1枚／抽選", "sku": "26-3-05", "vars": []}, {"id": "26-3-06", "name": "Mr. Sushi お食事券", "abbr": "Mr", "sec": 3, "kind": "single", "price": 40.0, "desc": "お食事券／$50分 × 2枚／抽選", "sku": "26-3-06", "vars": []}, {"id": "26-3-07", "name": "Tokyo Shokudo お食事券", "abbr": "To", "sec": 3, "kind": "single", "price": 40.0, "desc": "お食事券／$50分 × 2枚／抽選", "sku": "26-3-07", "vars": []}, {"id": "26-3-08", "name": "Tei Tei Robata Bar ギフト券", "abbr": "Te", "sec": 3, "kind": "single", "price": 40.0, "desc": "お食事券／$50分 × 1枚／抽選", "sku": "26-3-08", "vars": []}, {"id": "26-3-09", "name": "Ichigoh Ramen Lounge お食事券", "abbr": "Ic", "sec": 3, "kind": "single", "price": 20.0, "desc": "お食事券／$25分 × 4枚／抽選", "sku": "26-3-09", "vars": []}, {"id": "26-3-10", "name": "Mr Max Izakaya お食事券", "abbr": "Mr", "sec": 3, "kind": "single", "price": 20.0, "desc": "お食事券／2枚／抽選", "sku": "26-3-10", "vars": []}, {"id": "26-3-11", "name": "NISHIKI Ramen レストラン券", "abbr": "NI", "sec": 3, "kind": "single", "price": 15.0, "desc": "お食事券／$20分 × 5枚／抽選", "sku": "26-3-11", "vars": []}, {"id": "26-3-12", "name": "Sushi Robata レストランギフト券", "abbr": "Su", "sec": 3, "kind": "single", "price": 15.0, "desc": "お食事券／$20分 × 10枚／抽選", "sku": "26-3-12", "vars": []}, {"id": "26-3-13", "name": "CoCo Ichibanya お食事券", "abbr": "Co", "sec": 3, "kind": "single", "price": 5.0, "desc": "お食事券／$10分 × 30枚／抽選", "sku": "26-3-13", "vars": []}, {"id": "26-3-14", "name": "HIGUMA Ramen & Izakaya お食事券", "abbr": "HI", "sec": 3, "kind": "single", "price": 5.0, "desc": "お食事券／$10分 × 50枚／先着順／1回$40以上のご利用で1グループ1枚", "sku": "26-3-14", "vars": []}, {"id": "26-3-15", "name": "CHINCHIKURIN 10%割引券", "abbr": "CH", "sec": 3, "kind": "single", "price": 5.0, "desc": "お食事券／4枚1組 × 30組／先着順", "sku": "26-3-15", "vars": []}, {"id": "26-3-16", "name": "Mitsuwa Marketplace 福袋", "abbr": "Mi", "sec": 3, "kind": "single", "price": 20.0, "desc": "食品・飲料／$30相当 × 20袋／抽選", "sku": "26-3-16", "vars": []}, {"id": "26-3-17", "name": "Trader Joe's (Coppell) 詰め合わせセット", "abbr": "Tr", "sec": 3, "kind": "single", "price": 40.0, "desc": "食品・飲料／$52.15相当 × 1点／抽選", "sku": "26-3-17", "vars": []}, {"id": "26-3-18", "name": "ITO EN お～いお茶", "abbr": "IT", "sec": 3, "kind": "single", "price": 1.0, "desc": "食品・飲料／240本／各ブースで販売", "sku": "26-3-18", "vars": []}, {"id": "26-3-19", "name": "Hair Hero 女性 カット＆カラー割引券", "abbr": "Ha", "sec": 3, "kind": "single", "price": 40.0, "desc": "美容・習い事・写真／$50分 × 5枚（$180→$130）／抽選", "sku": "26-3-19", "vars": []}, {"id": "26-3-20", "name": "Hair Hero 男性 カット＆ヘッドスパ割引券", "abbr": "Ha", "sec": 3, "kind": "single", "price": 15.0, "desc": "美容・習い事・写真／$25分 × 10枚（$80→$55）／抽選", "sku": "26-3-20", "vars": []}, {"id": "26-3-21", "name": "Anir hair salon 女性 カット＆スパ割引券", "abbr": "An", "sec": 3, "kind": "single", "price": 15.0, "desc": "美容・習い事・写真／$30分 × 3枚／抽選", "sku": "26-3-21", "vars": []}, {"id": "26-3-22", "name": "Anir hair salon 男性 カット＆スパ割引券", "abbr": "An", "sec": 3, "kind": "single", "price": 15.0, "desc": "美容・習い事・写真／$30分 × 3枚／抽選", "sku": "26-3-22", "vars": []}, {"id": "26-3-23", "name": "ODA Salon シャンプー＆コンディショナー", "abbr": "OD", "sec": 3, "kind": "single", "price": 30.0, "desc": "美容・習い事・写真／$40相当 × 1セット／抽選", "sku": "26-3-23", "vars": []}, {"id": "26-3-24", "name": "Kubo Photography フォトセッション30%OFF券", "abbr": "Ku", "sec": 3, "kind": "single", "price": 10.0, "desc": "美容・習い事・写真／24枚／先着順", "sku": "26-3-24", "vars": []}, {"id": "26-3-25", "name": "Ako Ballet Dance School 1ヶ月レッスン$20 OFF券", "abbr": "Ak", "sec": 3, "kind": "single", "price": 5.0, "desc": "美容・習い事・写真／5枚／先着順", "sku": "26-3-25", "vars": []}, {"id": "26-3-26", "name": "オークション LOT01 Southwest Airlines 米国内線 往復航空券", "abbr": "オー", "sec": 3, "kind": "custom", "price": null, "desc": "サイレントオークション／落札額を入力／$150から／3枚", "sku": "26-3-26", "vars": []}, {"id": "26-3-27", "name": "オークション LOT02 KURAOKA CLINIC 人間ドック券", "abbr": "オー", "sec": 3, "kind": "custom", "price": null, "desc": "サイレントオークション／落札額を入力／$100から／1枚", "sku": "26-3-27", "vars": []}, {"id": "26-3-28", "name": "寄付ブース カスタム価格", "abbr": "寄付", "sec": 3, "kind": "custom", "price": null, "desc": "寄付ブースの品で上に無いもの・責任者が決めた値引き後の金額", "sku": "26-3-28", "vars": []}, {"id": "26-4-01", "name": "パーカー ネイビー", "abbr": "パー", "sec": 4, "kind": "var", "price": 27.0, "desc": "ジップアップパーカー ネイビー（子供$27／大人$30）", "sku": "26-4-01-KXS", "vars": [{"name": "子供XS", "price": 27.0, "sku": "26-4-01-KXS"}, {"name": "子供S", "price": 27.0, "sku": "26-4-01-KS"}, {"name": "子供M", "price": 27.0, "sku": "26-4-01-KM"}, {"name": "子供L", "price": 27.0, "sku": "26-4-01-KL"}, {"name": "子供XL", "price": 27.0, "sku": "26-4-01-KXL"}, {"name": "大人S", "price": 30.0, "sku": "26-4-01-AS"}, {"name": "大人M", "price": 30.0, "sku": "26-4-01-AM"}, {"name": "大人L", "price": 30.0, "sku": "26-4-01-AL"}, {"name": "大人XL", "price": 30.0, "sku": "26-4-01-AXL"}]}, {"id": "26-4-02", "name": "パーカー ピンク", "abbr": "パー", "sec": 4, "kind": "var", "price": 27.0, "desc": "ジップアップパーカー ピンク（子供$27／大人$30）", "sku": "26-4-02-KXS", "vars": [{"name": "子供XS", "price": 27.0, "sku": "26-4-02-KXS"}, {"name": "子供S", "price": 27.0, "sku": "26-4-02-KS"}, {"name": "子供M", "price": 27.0, "sku": "26-4-02-KM"}, {"name": "子供L", "price": 27.0, "sku": "26-4-02-KL"}, {"name": "子供XL", "price": 27.0, "sku": "26-4-02-KXL"}, {"name": "大人S", "price": 30.0, "sku": "26-4-02-AS"}, {"name": "大人M", "price": 30.0, "sku": "26-4-02-AM"}, {"name": "大人L", "price": 30.0, "sku": "26-4-02-AL"}, {"name": "大人XL", "price": 30.0, "sku": "26-4-02-AXL"}]}, {"id": "26-4-03", "name": "トレーナー ブラック", "abbr": "トレ", "sec": 4, "kind": "var", "price": 25.0, "desc": "トレーナー ブラック（子供$25／大人$28）", "sku": "26-4-03-KXS", "vars": [{"name": "子供XS", "price": 25.0, "sku": "26-4-03-KXS"}, {"name": "子供S", "price": 25.0, "sku": "26-4-03-KS"}, {"name": "子供M", "price": 25.0, "sku": "26-4-03-KM"}, {"name": "子供L", "price": 25.0, "sku": "26-4-03-KL"}, {"name": "子供XL", "price": 25.0, "sku": "26-4-03-KXL"}, {"name": "大人S", "price": 28.0, "sku": "26-4-03-AS"}, {"name": "大人M", "price": 28.0, "sku": "26-4-03-AM"}, {"name": "大人L", "price": 28.0, "sku": "26-4-03-AL"}, {"name": "大人XL", "price": 28.0, "sku": "26-4-03-AXL"}]}, {"id": "26-4-04", "name": "シール 3種類セット $2", "abbr": "シー", "sec": 4, "kind": "single", "price": 2.0, "desc": "ダラスターグッズ シール3種類セット", "sku": "26-4-04", "vars": []}, {"id": "26-4-05", "name": "トートバッグ $5", "abbr": "トー", "sec": 4, "kind": "single", "price": 5.0, "desc": "ダラスターグッズ トートバッグ", "sku": "26-4-05", "vars": []}, {"id": "26-4-06", "name": "渉外ブース カスタム価格", "abbr": "渉外", "sec": 4, "kind": "custom", "price": null, "desc": "渉外ブースの品で上に無いもの", "sku": "26-4-06", "vars": []}, {"id": "26-5-01", "name": "その他・雑貨 カスタム価格", "abbr": "その", "sec": 5, "kind": "custom", "price": null, "desc": "1〜4に入らないもの（雑貨など）。金額を入力", "sku": "26-5-01", "vars": []}], "pages": [{"title": "本", "sec": 1, "ids": ["26-1-01", "26-1-02", "26-1-03", "26-1-04", "26-1-05", "26-3-18"]}, {"title": "古着・おもちゃ", "sec": 2, "ids": ["26-2-01", "26-2-02", "26-2-03", "26-2-04", "26-2-05", "26-2-06", "26-3-18"]}, {"title": "寄付 抽選", "sec": 3, "ids": ["26-3-01", "26-3-02", "26-3-03", "26-3-04", "26-3-05", "26-3-06", "26-3-07", "26-3-08", "26-3-09", "26-3-10", "26-3-11", "26-3-12", "26-3-13", "26-3-16", "26-3-17", "26-3-19", "26-3-20", "26-3-21", "26-3-22", "26-3-23", "26-3-18"]}, {"title": "寄付 先着", "sec": 3, "ids": ["26-3-14", "26-3-15", "26-3-24", "26-3-25", "26-3-26", "26-3-27", "26-3-28", "26-3-18"]}, {"title": "渉外", "sec": 4, "ids": ["26-4-01", "26-4-02", "26-4-03", "26-4-04", "26-4-05", "26-4-06", "26-5-01", "26-3-18"]}], "sections": [{"no": 1, "name": "1. 本", "ipad": "iPad① 本"}, {"no": 2, "name": "2. 古着・おもちゃ", "ipad": "iPad② 古着・おもちゃ"}, {"no": 3, "name": "3. 寄付ブース", "ipad": "iPad③ 寄付ブース"}, {"no": 4, "name": "4. 渉外ブース", "ipad": "iPad④ 渉外ブース"}, {"no": 5, "name": "5. その他", "ipad": "（どのiPadでも）"}]};
+const IT = Object.fromEntries(D.items.map(i => [i.id, i]));
+const SEC = Object.fromEntries(D.sections.map(s => [s.no, s]));
+const OICHA = D.items.find(i => i.name.includes("お～いお茶")).id;
+const $ = (s, r=document) => r.querySelector(s);
+const money = c => (c < 0 ? "−" : "") + "$" + (Math.abs(c)/100).toFixed(2);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cents = p => Math.round(p * 100);
+const now = () => { const d = new Date(); let h = d.getHours(), m = String(d.getMinutes()).padStart(2,"0"); return (h < 12 ? "午前" : "午後") + ((h % 12) || 12) + ":" + m; };
+
+/* ================= アプリの状態 ================= */
+const S = {
+  screen: "home", nav: "checkout", tab: 0, lib: [], cart: [], modal: null, menu: false,
+  pay: null, txns: [], selTxn: null, refund: null, forceDecline: 0, offline: false, seq: 1,
+};
+let sound = true;
+
+function cartTotal() { return S.cart.reduce((a, l) => a + l.price * l.qty, 0); }
+function cartCount() { return S.cart.reduce((a, l) => a + l.qty, 0); }
+function addToCart(id, vname, price) {
+  const key = id + "|" + (vname || "") + "|" + price;
+  const l = S.cart.find(x => x.key === key);
+  if (l) l.qty++; else S.cart.push({ key, id, vname, price, qty: 1, name: IT[id].name });
+}
+
+/* ================= 描画 ================= */
+function statusBar(home) {
+  if (home) return `<div class="sb home"><span class="l">${now()}</span><span class="r">85% ▮</span></div>`;
+  if (S.offline) return `<div class="sb offline"><span class="l">${now()}</span><span class="r">85% ▮</span><div class="banner">オフライン決済が有効です。インターネットに再接続してください</div></div>`;
+  return `<div class="sb"><span class="l">${now()}</span><span class="r">📶 85% ▮</span><span class="r2">✓ リーダー　|　自分の端末 ↗</span></div>`;
+}
+const ICON_SEARCH = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>`;
+
+function render() {
+  const sc = $("#screen");
+  let h = "";
+  if (S.screen === "home") h = renderHome();
+  else {
+    h = statusBar(false);
+    if (S.nav === "checkout") h += renderCheckout();
+    else h += renderTxns();
+    h += renderBottomNav();
+    if (S.modal) h += renderModal();
+    if (S.pay) h += renderPay();
+    if (S.refund) h += renderRefund();
+  }
+  if (S.screen === "splash") h += `<div class="splash"><div class="sqlogo"></div></div>`;
+  sc.innerHTML = h;
+  // カードリーダー
+  const ready = S.pay && S.pay.stage !== "done";
+  $("#reader").classList.toggle("ready", !!ready);
+  $("#tapbtn").disabled = !ready;
+  document.body.classList.toggle("paying", !!ready);
+  applyHighlight();
+}
+
+function renderHome() {
+  const apps = [["sq","Square POS"],["⚙️","設定","#8e8e93"],["🧭","Safari","#fff"],["📷","カメラ","#555"],["🖼️","写真","#fff"],["✉️","メール","#3a8ef6"],["🗓️","カレンダー","#fff"],["🗒️","メモ","#ffd65a"],["⏰","時計","#111"],["📁","ファイル","#fff"],["🧮","計算機","#333"],["🎵","ミュージック","#fff"]];
+  return `<div class="home">${statusBar(true)}<div class="apps">` + apps.map(a => a[0] === "sq"
+      ? `<button class="app" data-act="open-app" data-hl="app-icon"><span class="sqlogo"></span>Square POS</button>`
+      : `<button class="app" data-act="other-app"><span class="ai" style="background:${a[2]}">${a[0]}</span>${a[1]}</button>`).join("")
+    + `</div><div class="dock"><button class="app" data-act="open-app"><span class="sqlogo"></span></button><button class="app" data-act="other-app"><span class="ai" style="background:#fff">🧭</span></button><button class="app" data-act="other-app"><span class="ai" style="background:#3a8ef6">✉️</span></button><button class="app" data-act="other-app"><span class="ai" style="background:#8e8e93">⚙️</span></button></div></div>`;
+}
+
+function renderTabs() {
+  let h = `<div class="tabs"><button class="tab ${S.tab === "keypad" ? "on" : ""}" data-act="tab" data-v="keypad" data-hl="tab-keypad">キーパッド</button>`
+    + `<button class="tab ${S.tab === "library" ? "on" : ""}" data-act="tab" data-v="library" data-hl="tab-library">商品ライブラリ</button>`;
+  D.pages.forEach((p, i) => { h += `<button class="tab ${S.tab === i ? "on" : ""}" data-act="tab" data-v="${i}" data-hl="tab-${i}">${esc(p.title)}</button>`; });
+  return h + `</div><div class="tab-icons"><span data-act="search">${ICON_SEARCH}</span><span style="font-size:24px;letter-spacing:1px" data-act="dots">•••</span></div>`;
+}
+
+function renderCheckout() {
+  let h = "";
+  if (S.tab === "library" && S.lib.length) {
+    h += `<div class="dhead"><button class="back" data-act="lib-back">←</button>${esc(S.lib[S.lib.length - 1])}<span style="position:absolute;right:30px;top:20px">${ICON_SEARCH}</span></div>`;
+  } else h += renderTabs();
+  if (typeof S.tab === "number") {
+    const ids = D.pages[S.tab].ids;
+    h += `<div class="grid">`;
+    for (let k = 0; k < 25; k++) {
+      const it = IT[ids[k]];
+      h += it ? `<button class="tile item" data-act="tile" data-id="${it.id}" data-hl="tile-${it.id}"><div class="im">${esc(it.abbr)}</div><div class="lb"><span>${esc(it.name)}</span></div></button>` : `<div class="tile"></div>`;
+    }
+    h += `</div>`;
+  } else if (S.tab === "keypad") {
+    h += `<div class="keypad-tab">×</div>`;
+  } else h += renderLibrary();
+  const n = cartCount();
+  h += `<button class="review" data-act="review" data-hl="review">売上を確認${n ? `<small>${n}点の商品</small>` : ""}</button>`;
+  return h;
+}
+
+function priceLabel(it) { return it.kind === "custom" ? "任意価格" : it.kind === "var" ? `${it.vars.length}件の価格設定` : money(cents(it.price)); }
+function itemRow(it) { return `<button class="row" data-act="tile" data-id="${it.id}" data-hl="row-${it.id}"><span class="ab">${esc(it.abbr)}</span><span class="tx">${esc(it.name)}</span><span class="pr">${priceLabel(it)}</span></button>`; }
+
+function renderLibrary() {
+  const p = S.lib;
+  let h = `<div class="list">`;
+  if (p.length === 0) {
+    [["▤","商品"],["🎁","ギフトカード"],["🏷","特典"],["🏷","ディスカウント"],["🧾","サービス料"],["📅","サービス"]].forEach(r => {
+      h += `<button class="row dis" data-act="lib-sys"><span class="ab sys">${r[0]}</span><span class="tx">${r[1]}</span><span class="chev">›</span></button>`;
+    });
+    h += `<div class="gap"></div><button class="row" data-act="lib-open" data-v="バザー" data-hl="lib-バザー"><span class="ab">バザ</span><span class="tx">バザー<small>1件のサブカテゴリ</small></span><span class="pr">0点の商品</span><span class="chev">›</span></button><div class="gap"></div>`;
+    [...D.items].sort((a, b) => a.name.localeCompare(b.name, "ja")).forEach(it => h += itemRow(it));
+  } else if (p.length === 1) {
+    h += `<button class="row" data-act="lib-open" data-v="2026バザー" data-hl="lib-2026バザー"><span class="ab">20</span><span class="tx">2026バザー<small>5件のサブカテゴリ</small></span><span class="pr">0点の商品</span><span class="chev">›</span></button>`;
+  } else if (p.length === 2) {
+    D.sections.forEach(s => {
+      const n = D.items.filter(i => i.sec === s.no).length;
+      h += `<button class="row" data-act="lib-open" data-v="${esc(s.name)}" data-hl="lib-${esc(s.name)}"><span class="ab">${s.no}.</span><span class="tx">${esc(s.name)}<small>0件のサブカテゴリ</small></span><span class="pr">${n}点の商品</span><span class="chev">›</span></button>`;
+    });
+  } else {
+    const s = D.sections.find(x => x.name === p[2]);
+    D.items.filter(i => i.sec === s.no).sort((a, b) => a.name.localeCompare(b.name, "ja")).forEach(it => h += itemRow(it));
+  }
+  return h + `</div>`;
+}
+
+function renderBottomNav() {
+  const b = (v, ic, t) => `<button class="${S.nav === v ? "on" : ""}" data-act="nav" data-v="${v}" data-hl="nav-${v}"><span style="font-size:20px">${ic}</span>${t}</button>`;
+  return `<div class="bnav">${b("checkout", "▦", "お会計")}${b("txns", "⇄", "お取引")}${b("notice", "🔔", "通知")}${b("more", "☰", "その他")}</div>`;
+}
+
+function renderModal() {
+  const m = S.modal;
+  if (m.type === "price") {
+    const it = IT[m.id];
+    return `<div class="dim"></div><div class="card" style="top:76px;height:554px">
+      <div style="position:relative;height:200px;text-align:center"><button class="xbtn" style="position:absolute;left:32px;top:32px" data-act="close-modal">✕</button>
+      <div style="padding-top:26px;color:#666;font-size:15px">${esc(it.name)}（通常）</div><div style="font-size:20px;font-weight:600;margin-top:4px">価格を入力します</div>
+      <div style="font-size:48px;font-weight:700;color:${m.c ? "#111" : "#777"};margin-top:12px" data-hl="price-display">${money(m.c)}</div></div>
+      <div class="numpad" data-hl="numpad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-act="num" data-v="${n}">${n}</button>`).join("")}
+      <button data-act="num" data-v="00">00</button><button class="zero" data-act="num" data-v="0">0</button>
+      <button class="del" data-act="num" data-v="del">⌫</button><button class="ok" data-act="price-ok" data-hl="price-ok">✓</button></div></div>`;
+  }
+  if (m.type === "item") {
+    const it = IT[m.id], v = it.vars.find(x => x.name === m.v) || it.vars[0];
+    return `<div class="dim"></div><div class="card" style="top:76px;height:1012px">
+      <div style="display:flex;align-items:center;padding:24px 32px;gap:16px"><button class="xbtn" data-act="close-modal">✕</button>
+      <div style="flex:1;text-align:center"><div style="font-size:21px;font-weight:600">${esc(it.name)}</div><div style="font-size:14px;color:#666;margin-top:3px">${money(cents(v.price))}、SKU ${esc(v.sku)}</div></div>
+      <div class="stepper"><button data-act="qty" data-v="-1">−</button><span style="min-width:30px;text-align:center" data-hl="qty">${m.q}</span><button data-act="qty" data-v="1" data-hl="qty-plus">＋</button></div>
+      <button class="donebtn" data-act="item-done" data-hl="item-done">完了</button></div>
+      <div style="padding:6px 32px 12px;font-size:17px;font-weight:600">サイズ</div>
+      <div class="vargrid">${it.vars.map(x => `<button class="vbtn ${x.name === m.v ? "sel" : ""}" data-act="pick-var" data-v="${esc(x.name)}" data-hl="var-${esc(x.name)}">${esc(x.name)}<small>${money(cents(x.price))}</small></button>`).join("")}</div>
+      <div style="padding:40px 32px 10px;font-size:17px;font-weight:600">詳細</div>
+      <div style="margin:0 32px;height:128px;border:1px solid #ccc;border-radius:6px;padding:14px;color:#999;font-size:16px">商品メモを追加...</div>
+      <div style="padding:40px 32px 6px;font-size:17px;font-weight:600">商品の説明</div><div style="padding:0 32px;font-size:15px">${esc(it.desc)}</div></div>`;
+  }
+  if (m.type === "cart") {
+    let h = `<div class="dim" data-act="close-modal"></div><div class="sheet"><div class="grab"></div>
+      <div class="hd"><button class="x" data-act="close-modal">✕</button>お買い上げ商品数（${cartCount()}）<button class="more" data-act="cart-menu" data-hl="cart-menu">•••</button></div>
+      <div class="cust" data-act="unused" data-v="顧客の追加"><span class="c">👤</span>顧客を追加<span style="margin-left:auto;color:#888">›</span></div>`;
+    S.cart.forEach((l, i) => {
+      h += `<button class="cline" data-act="cline" data-v="${i}" data-hl="cline-${l.id}"><span><b>${esc(l.name)}</b>${l.qty > 1 ? ` × ${l.qty}` : ""}${l.vname ? `<small>${esc(l.vname)}</small>` : ""}</span><span>${money(l.price * l.qty)}</span></button>`;
+    });
+    if (!S.cart.length) h += `<div class="empty">カートは空です</div>`;
+    h += `<div class="disc"><span data-act="unused" data-v="ディスカウント">ディスカウントを追加</span></div>
+      <button class="chargebar" data-act="charge" data-hl="charge">お会計: ${money(cartTotal())}</button>`;
+    if (S.menu) h += `<div class="menu"><button data-act="cart-clear" data-hl="cart-clear">商品を消去</button></div>`;
+    return h + `</div>`;
+  }
+  if (m.type === "line") {
+    const l = S.cart[m.i];
+    return `<div class="dim"></div><div class="card" style="top:240px;height:380px">
+      <div style="display:flex;align-items:center;padding:24px 32px;gap:16px"><button class="xbtn" data-act="back-cart">✕</button>
+      <div style="flex:1;text-align:center;font-size:21px;font-weight:600">${esc(l.name)}${l.vname ? `<div style="font-size:15px;color:#666;font-weight:400">${esc(l.vname)}</div>` : ""}</div>
+      <div class="stepper"><button data-act="lqty" data-v="-1" data-hl="lqty-minus">−</button><span style="min-width:30px;text-align:center">${l.qty}</span><button data-act="lqty" data-v="1">＋</button></div>
+      <button class="donebtn" data-act="back-cart" data-hl="line-done">完了</button></div>
+      <button class="rbtn" style="margin-top:80px;color:#c0392b" data-act="line-remove" data-hl="line-remove">商品を削除</button></div>`;
+  }
+  return "";
+}
+
+function renderPay() {
+  const p = S.pay;
+  if (p.stage === "done") {
+    return `<div class="donepay"><div class="chk">✓</div><h2>${money(p.total)}</h2><p>お支払いが完了しました（練習画面）</p>
+      <button class="rbtn main" data-act="receipt" data-v="none" data-hl="no-receipt">レシートなし（次のお客さんへ）</button>
+      <button class="rbtn" data-act="receipt" data-v="mail">メール・テキストでレシートを送る</button></div>`;
+  }
+  return `<div class="pay ${p.stage === "declined" ? "declined" : ""}"><button class="x" data-act="pay-cancel" data-hl="pay-cancel">✕</button>
+    <button class="split" data-act="unused" data-v="個別会計（分割払い）">個別会計</button>
+    <div class="amt">${money(p.total)}</div>
+    <div class="msg">${p.stage === "declined" ? "カードが承認されませんでした" : "挿入またはタッチで支払う"}</div>
+    <div class="sub">${p.stage === "declined" ? "別のカードでもう一度タッチしてもらう" : "リーダーに接続しスワイプする"}</div>
+    <button class="opt dis" style="top:828px" data-act="unused" data-v="請求書">請求書（オンラインのみ）<span>›</span></button>
+    <button class="opt" style="top:924px;border-top:0" data-act="pay-other" data-hl="pay-other">その他<span>›</span></button></div>`;
+}
+
+function renderTxns() {
+  let h = `<div class="tx-left"><div class="h">お取引</div><div class="srch">${ICON_SEARCH}検索</div>`;
+  if (!S.txns.length) h += `<div class="empty">まだ取引がありません。<br>お会計の練習をすると<br>ここに出ます。</div>`;
+  else {
+    h += `<div class="date">今日</div>`;
+    [...S.txns].reverse().forEach(t => {
+      const neg = t.kind === "refund";
+      h += `<button class="txr ${S.selTxn === t.id ? "sel" : ""}" data-act="sel-txn" data-v="${t.id}" data-hl="txn-${t.id}"><span class="cardi">VISA</span><span><div class="a">${money(neg ? -t.total : t.total)}</div><div class="n">${esc(neg ? "払い戻し" : t.lines[0].name)}</div></span><span class="t">${t.time}</span></button>`;
+    });
+  }
+  h += `</div><div class="tx-right"><div class="h">取引詳細</div>`;
+  const t = S.txns.find(x => x.id === S.selTxn);
+  if (!t) h += `<div class="empty">左の一覧から取引を選んでください</div>`;
+  else {
+    const refunded = S.txns.filter(x => x.kind === "refund" && x.of === t.id).reduce((a, x) => a + x.total, 0);
+    if (t.kind === "sale") h += `<div class="acts"><button data-act="refund-open" data-hl="refund-btn" ${refunded >= t.total ? "disabled style='opacity:.4'" : ""}>払い戻し</button><button data-act="unused" data-v="新規レシート">新規レシート</button></div>`;
+    else h += `<div style="height:40px"></div>`;
+    if (refunded && t.kind === "sale") h += `<div class="sec"><div class="st">払い戻し<span>${money(-refunded)}</span></div></div>`;
+    h += `<div class="sec"><div class="st">${t.kind === "sale" ? "支払い" : "払い戻し"}<span>${t.time}</span></div>
+      <div class="li"><span>Visa 4242<br><small style="color:#666">対面決済</small></span><span>${money(t.kind === "sale" ? t.total : -t.total)}</span></div>
+      ${t.reason ? `<div class="li"><span>理由</span><span>${esc(t.reason)}</span></div>` : ""}</div>
+      <div class="sec"><div class="st">商品</div>${t.lines.map(l => `<div class="li"><span>${esc(l.name)}${l.vname ? `（${esc(l.vname)}）` : ""}${l.qty > 1 ? ` × ${l.qty}` : ""}</span><span>${money(l.price * l.qty)}</span></div>`).join("")}</div>`;
+  }
+  return h + `</div>`;
+}
+
+function renderRefund() {
+  const r = S.refund, t = S.txns.find(x => x.id === r.txn);
+  const sel = r.sel, total = t.lines.reduce((a, l, i) => a + (sel[i] ? l.price * l.qty : 0), 0);
+  if (r.stage === "items") {
+    return `<div class="rf"><div class="hd"><button class="xbtn x" data-act="refund-cancel">✕</button>払い戻し<button class="next" data-act="refund-next" data-hl="refund-next" ${total ? "" : "disabled"}>次へ</button></div>
+      <div class="seg"><button class="on">商品</button><button data-act="unused" data-v="金額を指定した払い戻し">金額</button></div>
+      <button class="chkrow ${sel.every(Boolean) ? "on" : ""}" data-act="refund-all" data-hl="refund-all"><span class="cb">✓</span><b>すべての商品を選択</b></button>
+      ${t.lines.map((l, i) => `<button class="chkrow ${sel[i] ? "on" : ""}" data-act="refund-pick" data-v="${i}" data-hl="refund-pick-${l.id}"><span class="cb">✓</span>${esc(l.name)}${l.vname ? `（${esc(l.vname)}）` : ""}${l.qty > 1 ? ` × ${l.qty}` : ""}<span class="p">${money(l.price * l.qty)}</span></button>`).join("")}
+      <div style="margin:30px 64px;font-size:18px">払い戻し額：<b>${money(total)}</b></div></div>`;
+  }
+  const reasons = ["返品", "偶発的な請求", "キャンセルされた注文", "注文の間違い", "その他"];
+  return `<div class="rf"><div class="hd"><button class="xbtn x" data-act="refund-back">←</button>払い戻しの理由</div>
+    <div style="margin:24px 64px 8px;color:#666">お金は元のカード（Visa 4242）に戻ります</div>
+    ${reasons.map(x => `<button class="chkrow ${r.reason === x ? "on" : ""}" data-act="refund-reason" data-v="${x}" data-hl="reason-${x}"><span class="cb">✓</span>${x}</button>`).join("")}
+    <button class="submit" data-act="refund-submit" data-hl="refund-submit" ${r.reason ? "" : "disabled style='background:#bbb'"}>${money(total)} を払い戻す</button></div>`;
+}
+
+/* ================= 操作 ================= */
+let toastTimer;
+function toast(msg, ms = 2600) {
+  clearTimeout(toastTimer);
+  const old = $("#screen .toast"); if (old) old.remove();
+  const d = document.createElement("div"); d.className = "toast"; d.innerHTML = msg; $("#screen").appendChild(d);
+  toastTimer = setTimeout(() => d.remove(), ms);
+}
+function bigX(title, body) {
+  const d = document.createElement("div"); d.className = "bigx";
+  d.innerHTML = `<div class="xx">×</div><h2>${title}</h2><p>${body}</p><button data-act="bigx-close" data-hl="bigx-close">わかった</button>`;
+  $("#screen").appendChild(d); applyHighlight();
+}
+
+/* emit: レッスンに通知。戻り値が文字列なら操作を止めてトーストを出す */
+function emit(type, v) {
+  const r = Lesson.check({ type, v });
+  if (typeof r === "string") { toast(r); return false; }
+  return true;
+}
+
+$("#screen").addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v ?? el.dataset.id;
+  const A = ACTIONS[act]; if (A) A(v, el);
+});
+
+const ACTIONS = {
+  "open-app"() { if (!emit("open-app")) return; S.screen = "splash"; render(); setTimeout(() => { S.screen = "app"; S.nav = "checkout"; render(); Lesson.after(); }, 900); },
+  "other-app"() { toast("練習では Square POS だけ使います"); },
+  tab(v) {
+    const val = (v === "keypad" || v === "library") ? v : +v;
+    if (val === "keypad") { if (!emit("keypad")) return; bigX("キーパッドは使いません", "キーパッドで打った金額は、どのコーナーの売上か分からなくなります。<br>値札に無い金額は、そのコーナーの<b>「カスタム価格」</b>の商品をタップして入れます。"); return; }
+    if (!emit("tab", val)) return;
+    S.tab = val; S.lib = []; render();
+  },
+  "bigx-close"() { const b = $("#screen .bigx"); if (b) b.remove(); emit("bigx-close"); render(); },
+  search() { toast("検索は練習版では使えません。商品ライブラリからカテゴリで探せます"); },
+  dots() { toast("このバザーでは使いません"); },
+  "lib-sys"() { toast("このバザーでは使いません。下の「バザー」から探します"); },
+  "lib-open"(v) { if (!emit("lib", v)) return; S.lib.push(v); render(); },
+  "lib-back"() { S.lib.pop(); render(); },
+  tile(v) {
+    const it = IT[v];
+    if (it.kind === "single") { if (!emit("add", { id: it.id, price: cents(it.price) })) return; addToCart(it.id, "", cents(it.price)); render(); return; }
+    if (!emit("open-item", it.id)) return;
+    S.modal = it.kind === "custom" ? { type: "price", id: it.id, c: 0 } : { type: "item", id: it.id, v: null, q: 1 };
+    render();
+  },
+  "close-modal"() { S.modal = null; S.menu = false; render(); },
+  num(v) {
+    const m = S.modal; let s = String(m.c);
+    if (v === "del") s = s.slice(0, -1) || "0"; else s = (s === "0" ? "" : s) + v;
+    if (s.length > 7) return;
+    m.c = parseInt(s || "0", 10); render();
+  },
+  "price-ok"() {
+    const m = S.modal;
+    if (!m.c) { toast("金額を入れてください"); return; }
+    if (!emit("add", { id: m.id, price: m.c })) return;
+    addToCart(m.id, "", m.c); S.modal = null; render();
+  },
+  "pick-var"(v) { if (!emit("pick-var", v)) return; S.modal.v = v; render(); },
+  qty(v) { const m = S.modal; m.q = Math.max(1, m.q + +v); emit("qty", m.q); render(); },
+  "item-done"() {
+    const m = S.modal, it = IT[m.id];
+    if (!m.v) { toast("サイズを選んでください"); return; }
+    const vv = it.vars.find(x => x.name === m.v);
+    if (!emit("add", { id: it.id, vname: m.v, price: cents(vv.price), q: m.q })) return;
+    for (let k = 0; k < m.q; k++) addToCart(it.id, m.v, cents(vv.price));
+    S.modal = null; render();
+  },
+  review() { if (!emit("open-cart")) return; S.modal = { type: "cart" }; render(); },
+  "cart-menu"() { S.menu = !S.menu; emit("cart-menu"); render(); },
+  "cart-clear"() { if (!emit("cart-clear")) return; S.cart = []; S.menu = false; S.modal = null; render(); toast("カートを空にしました"); },
+  cline(v) { if (!emit("cline", S.cart[+v].id)) return; S.modal = { type: "line", i: +v }; render(); },
+  "back-cart"() { S.modal = { type: "cart" }; render(); },
+  lqty(v) { const l = S.cart[S.modal.i]; l.qty = Math.max(1, l.qty + +v); emit("lqty", { id: l.id, qty: l.qty }); render(); },
+  "line-remove"() { const l = S.cart[S.modal.i]; if (!emit("line-remove", l.id)) return; S.cart.splice(S.modal.i, 1); S.modal = { type: "cart" }; render(); },
+  unused(v) { toast(`${v || "この機能"}は、このバザーでは使いません`); },
+  charge() {
+    if (!S.cart.length) { toast("カートに商品がありません"); return; }
+    if (!emit("charge")) return;
+    S.menu = false; S.modal = null; S.pay = { stage: "wait", total: cartTotal() }; render();
+  },
+  "pay-cancel"() { S.pay = null; S.modal = { type: "cart" }; render(); },
+  "pay-other"() { toast("現金のお客さんは iPad を使いません（現金箱で受け取る）。<br>カードのお客さんはリーダーにタッチしてもらいます", 3800); },
+  receipt(v) {
+    if (!emit("receipt-done", v)) return;
+    if (v === "mail") toast("（練習）お客さんに電話番号かメールを入れてもらいます");
+    S.pay = null; S.cart = []; render();
+  },
+  nav(v) {
+    if (v === "notice" || v === "more") { toast("このバザーでは使いません"); return; }
+    if (!emit("nav", v)) return;
+    S.nav = v; S.modal = null; S.menu = false; if (v === "txns" && !S.selTxn && S.txns.length) S.selTxn = S.txns[S.txns.length - 1].id; render();
+  },
+  "sel-txn"(v) { if (!emit("sel-txn", +v)) return; S.selTxn = +v; render(); },
+  "refund-open"() { const t = S.txns.find(x => x.id === S.selTxn); if (!emit("refund-open")) return; S.refund = { txn: t.id, stage: "items", sel: t.lines.map(() => false), reason: null }; render(); },
+  "refund-cancel"() { S.refund = null; render(); },
+  "refund-all"() { const r = S.refund; const all = !r.sel.every(Boolean); r.sel = r.sel.map(() => all); emit("refund-all", all); render(); },
+  "refund-pick"(v) { S.refund.sel[+v] = !S.refund.sel[+v]; emit("refund-pick", { i: +v, on: S.refund.sel[+v] }); render(); },
+  "refund-next"() { if (!emit("refund-next", S.refund.sel)) return; S.refund.stage = "reason"; render(); },
+  "refund-back"() { S.refund.stage = "items"; render(); },
+  "refund-reason"(v) { S.refund.reason = v; emit("refund-reason", v); render(); },
+  "refund-submit"() {
+    const r = S.refund; if (!r.reason) return;
+    const t = S.txns.find(x => x.id === r.txn);
+    const lines = t.lines.filter((l, i) => r.sel[i]);
+    const total = lines.reduce((a, l) => a + l.price * l.qty, 0);
+    if (!emit("refund-done", total)) return;
+    S.txns.push({ id: S.seq++, kind: "refund", of: t.id, total, lines, time: now(), reason: r.reason });
+    S.refund = null; render(); toast(`${money(total)} を払い戻しました。<br>元のカードに戻ります（4〜14営業日）`, 3200);
+  },
+};
+
+/* ---- カードリーダー ---- */
+function beep(ok = true) {
+  if (!sound) return;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const tones = ok ? [[1568, 0], [2093, .12]] : [[330, 0], [262, .22]];
+    tones.forEach(([f, t]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .18); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .2); });
+  } catch (e) {}
+}
+let tapping = false;
+function tapCard() {
+  if (!S.pay || S.pay.stage === "done" || tapping) return;
+  if (!emit("card-tap")) return;
+  tapping = true;
+  const rd = $("#reader").getBoundingClientRect();
+  const c = document.createElement("div"); c.className = "ccard"; c.innerHTML = `<b>VISA</b><div class="chip"></div>•••• 4242`;
+  // 画面に固定（リーダーが右下に固定されるスマホでもずれない）。リーダーの手前・中央に重ねて止める
+  c.style.position = "fixed"; document.body.appendChild(c);
+  const cw = c.offsetWidth, ch = c.offsetHeight;
+  const tx = rd.left + rd.width / 2 - cw / 2, ty = rd.top + rd.height * 0.55 - ch / 2;
+  const dx = -Math.min(160, tx + cw * 0.3), dy = Math.min(170, innerHeight - ty - ch * 0.4);
+  c.style.left = tx + "px"; c.style.top = ty + "px";
+  c.style.transform = `translate(${dx}px, ${dy}px) rotate(-18deg)`; c.style.opacity = "0";
+  c.getBoundingClientRect();
+  requestAnimationFrame(() => { c.style.opacity = "1"; c.style.transform = "rotate(-6deg)"; });
+  const leds = [...document.querySelectorAll("#reader .leds i")];
+  const declined = S.forceDecline > 0;
+  setTimeout(() => {
+    if (declined) {
+      leds.forEach(l => l.classList.add("r")); beep(false);
+      setTimeout(() => {
+        leds.forEach(l => l.classList.remove("r")); c.style.opacity = "0"; setTimeout(() => c.remove(), 300);
+        S.forceDecline--; S.pay.stage = "declined"; tapping = false; render(); emit("declined");
+      }, 900);
+      return;
+    }
+    leds.forEach((l, i) => setTimeout(() => l.classList.add("g"), i * 140));
+    setTimeout(() => {
+      beep(true);
+      setTimeout(() => {
+        leds.forEach(l => l.classList.remove("g")); c.style.opacity = "0"; setTimeout(() => c.remove(), 300);
+        S.txns.push({ id: S.seq++, kind: "sale", total: S.pay.total, lines: S.cart.map(l => ({ ...l })), time: now() });
+        S.selTxn = S.txns[S.txns.length - 1].id;
+        S.pay.stage = "done"; tapping = false; render(); emit("paid");
+      }, 650);
+    }, 600);
+  }, 800);
+}
+$("#reader").addEventListener("click", tapCard);
+$("#tapbtn").addEventListener("click", tapCard);
+$("#mute").addEventListener("click", () => { sound = !sound; $("#mute").textContent = "音：" + (sound ? "オン" : "オフ"); });
+
+/* ---- 強調表示 ---- */
+function applyHighlight() {
+  document.querySelectorAll(".hl").forEach(x => x.classList.remove("hl"));
+  const k = Lesson.hl(); if (!k) return;
+  if (k === "reader") { $("#reader").classList.add("hl"); $("#tapbtn").classList.add("hl"); return; }
+  const el = [...$("#screen").querySelectorAll("[data-hl]")].find(x => x.dataset.hl === k);
+  if (el) { el.classList.add("hl"); if (el.closest(".tabs")) el.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+}
+
+/* ---- iPad の縮小表示 ---- */
+function fit() {
+  const wide = innerWidth > 900;
+  const availW = wide ? innerWidth - 360 - 40 - 260 : innerWidth - 16;
+  const availH = wide ? innerHeight - 40 : innerHeight - 190;
+  const s = Math.min(availW / 894, availH / 1172, 1);
+  $("#ipad").style.transform = `scale(${s})`;
+  $("#devwrap").style.width = 894 * s + "px"; $("#devwrap").style.height = 1172 * s + "px";
+}
+addEventListener("resize", fit);
+
+/* ================= レッスン ================= */
+const BOOTH = {
+  1: { home: 0, basic: [["26-1-01", 1]], cust: ["漫画を1冊。カードで払います"],
+       lessons: [
+         ["複数の本", "漫画2冊と、文庫本3冊。カードで。", [["26-1-01", 2], ["26-1-02", 3]]],
+         ["値引きの時間帯", "（値引き①の時間）本を15冊。カードで。<br>※ 5冊で$1 なので3回タップ", [["26-1-03", 3]]],
+         ["カスタム価格", "値札が「全集セット $8」。カードで。<br>※ 値札に無い金額は「本 カスタム価格」", [["26-1-05", 1, 8]]],
+         ["他のコーナーの品も一緒に", "漫画1冊と、おもちゃ（青シール＝小）1つと、お～いお茶1本。カードで。", [["26-1-01", 1], ["26-2-02", 1], [OICHA, 1]]],
+       ], libFind: "26-2-01" },
+  2: { home: 1, basic: [["26-2-01", 1]], cust: ["古着の詰め放題を1袋。カードで払います"],
+       lessons: [
+         ["おもちゃの色分け", "オレンジシール（中）2つと、青シール（小）3つ。カードで。", [["26-2-03", 2], ["26-2-02", 3]]],
+         ["カスタム価格（大物）", "値札が「子供用自転車 $30」。カードで。<br>※ 値札の大物は「古着・おもちゃ カスタム価格」", [["26-2-06", 1, 30]]],
+         ["他のコーナーの品も一緒に", "詰め放題1袋と、漫画1冊（本のコーナーの品）。カードで。", [["26-2-01", 1], ["26-1-01", 1]]],
+       ], libFind: "26-1-02" },
+  3: { home: 2, basic: [["26-3-04", 1]], cust: ["抽選に当たりました！ Takumi Hachi のお食事券を1枚。カードで払います"],
+       lessons: [
+         ["先着順の品とお茶", "CoCo Ichibanya のお食事券（抽選に当選）1枚と、お～いお茶2本。カードで。", [["26-3-13", 1], [OICHA, 2]]],
+         ["オークションの落札", "KURAOKA CLINIC 人間ドック券（LOT02）を $250 で落札。カードで。<br>※ 落札額を入れる", [["26-3-27", 1, 250]]],
+         ["先着順の品", "Kubo Photography のフォトセッション30%OFF券を1枚。カードで。", [["26-3-24", 1]]],
+         ["他のコーナーの品も一緒に", "Mitsuwa の福袋（当選）1つと、漫画1冊。カードで。", [["26-3-16", 1], ["26-1-01", 1]]],
+       ], libFind: "26-4-04" },
+  4: { home: 4, basic: [["26-4-04", 1]], cust: ["シールの3種類セットを1つ。カードで払います"],
+       lessons: [
+         ["サイズを選ぶ（パーカー）", "ピンクのパーカー、子供のMサイズを1枚。カードで。", [["26-4-02", 1, null, "子供M"]]],
+         ["サイズと他の品", "トレーナー ブラックの大人Lを1枚と、トートバッグ1つ。カードで。", [["26-4-03", 1, null, "大人L"], ["26-4-05", 1]]],
+         ["カスタム価格（雑貨）", "値札が「雑貨 $4」の品。カードで。<br>※ 1〜4に入らない物は「その他・雑貨 カスタム価格」", [["26-5-01", 1, 4]]],
+         ["他のコーナーの品も一緒に", "ネイビーのパーカー大人Sと、本 $1 を1冊。カードで。", [["26-4-01", 1, null, "大人S"], ["26-1-02", 1]]],
+       ], libFind: "26-1-01" },
+};
+
+function pageOf(id, prefer) {
+  if (prefer != null && D.pages[prefer].ids.includes(id)) return prefer;
+  const i = D.pages.findIndex(p => p.ids.includes(id));
+  return i;
+}
+function shortName(id) { return IT[id].name; }
+
+/* 買い物のお題から手順を作る。lines: [id, qty, price(カスタム), variation] */
+function buySteps(lines, opts = {}) {
+  const steps = [];
+  if (S.screen !== "app") steps.push({ text: "ホーム画面の <b>Square POS</b> をタップしてアプリを開く", hl: "app-icon", ok: e => e.type === "open-app" });
+  const home = BOOTH[Lesson.booth].home;
+  let tab = S.tab;
+  if (S.screen === "app" && S.nav !== "checkout") steps.push({ text: "下の <b>お会計</b> をタップ", hl: "nav-checkout", ok: e => e.type === "nav" && e.v === "checkout" });
+  for (const [id, qty, price, vname] of lines) {
+    const it = IT[id];
+    if (opts.viaLibrary && id === opts.viaLibrary) {
+      const sec = SEC[it.sec].name;
+      steps.push({ text: "上の <b>商品ライブラリ</b> をタップ", hl: "tab-library", ok: e => e.type === "tab" && e.v === "library" });
+      steps.push({ text: "<b>バザー</b> をタップ", hl: "lib-バザー", ok: e => e.type === "lib" && e.v === "バザー" });
+      steps.push({ text: "<b>2026バザー</b> をタップ", hl: "lib-2026バザー", ok: e => e.type === "lib" && e.v === "2026バザー" });
+      steps.push({ text: `<b>${sec}</b> をタップ`, hl: "lib-" + sec, ok: e => e.type === "lib" && e.v === sec });
+      steps.push({ text: `<b>${shortName(id)}</b> をタップ`, hl: "row-" + id, ok: e => e.type === "add" && e.v.id === id });
+      tab = "library";
+      continue;
+    }
+    const pg = pageOf(id, tab === "library" ? home : tab);
+    if (pg !== tab) {
+      const other = D.pages[pg].sec !== D.pages[home].sec && pg !== home;
+      steps.push({ text: `上のタブで <b>${D.pages[pg].title}</b> のページを開く${other ? "（他のコーナーの品はそのコーナーのページにあります）" : ""}`, hl: "tab-" + pg, ok: e => e.type === "tab" && e.v === pg });
+      tab = pg;
+    }
+    if (it.kind === "single") {
+      for (let k = 1; k <= qty; k++) steps.push({ text: `<b>${shortName(id)}</b> をタップ${qty > 1 ? `（${k}回目／${qty}回）` : ""}`, hl: "tile-" + id, ok: e => e.type === "add" && e.v.id === id ? true : (e.type === "add" ? "お題と違う商品です（カートには入れませんでした）" : false) });
+    } else if (it.kind === "custom") {
+      steps.push({ text: `<b>${shortName(id)}</b> をタップ`, hl: "tile-" + id, ok: e => e.type === "open-item" && e.v === id });
+      steps.push({ text: `数字で <b>${price}00</b> と押して（$${price}.00 になる）、黒い <b>✓</b> をタップ`, hl: "numpad", ok: e => e.type === "add" ? (e.v.id === id && e.v.price === price * 100 ? true : `金額が違います。$${price}.00 にしてください（⌫ で消せます）`) : false });
+    } else {
+      steps.push({ text: `<b>${shortName(id)}</b> をタップ`, hl: "tile-" + id, ok: e => e.type === "open-item" && e.v === id });
+      steps.push({ text: `サイズ <b>${vname}</b> をタップ`, hl: "var-" + vname, ok: e => e.type === "pick-var" ? (e.v === vname ? true : `サイズは ${vname} です`) : false });
+      steps.push({ text: "右上の <b>完了</b> をタップ", hl: "item-done", ok: e => e.type === "add" ? (e.v.vname === vname && e.v.q === qty ? true : "サイズか枚数がお題と違います") : false });
+    }
+  }
+  const expect = lines;
+  steps.push({ text: "下の黒いボタン <b>売上を確認</b> をタップ（カートが開く）", hl: "review", ok: e => e.type === "open-cart" });
+  steps.push({ text: "商品と金額を確かめて、<b>お会計</b> をタップ", hl: "charge", ok: e => e.type === "charge" ? (cartMatches(expect) ? true : "カートの中身がお題と違います。右上の「•••」→「商品を消去」でやり直せます") : false });
+  if (opts.decline) {
+    steps.push({ text: "お客さんにカードをタッチしてもらう（リーダーの横の <b>カードをタッチ</b>）", hl: "reader", ok: e => e.type === "declined" });
+    steps.push({ text: "カードが通りませんでした。<b>何度もやり直さず</b>、お客さんに別のカードをお願いし、もう一度タッチしてもらう（または現金をお願いする）", hl: "reader", ok: e => e.type === "paid" });
+  } else steps.push({ text: "お客さんにカードリーダーへカードをタッチしてもらう（リーダーの横の <b>カードをタッチ</b>）", hl: "reader", ok: e => e.type === "paid" });
+  steps.push({ text: "<b>レシートなし</b> をタップ（ほしい方だけメール・テキスト）", hl: "no-receipt", ok: e => e.type === "receipt-done" });
+  return steps;
+}
+function cartMatches(lines) {
+  const want = {};
+  for (const [id, qty, price, vname] of lines) {
+    const it = IT[id];
+    const p = it.kind === "custom" ? price * 100 : it.kind === "var" ? cents(it.vars.find(x => x.name === vname).price) : cents(it.price);
+    const k = id + "|" + (vname || "") + "|" + p; want[k] = (want[k] || 0) + qty;
+  }
+  const have = {}; S.cart.forEach(l => have[l.key] = (have[l.key] || 0) + l.qty);
+  const ks = new Set([...Object.keys(want), ...Object.keys(have)]);
+  return [...ks].every(k => want[k] === have[k]);
+}
+function story(t) { return `<b>お客さん：</b>「${t}」`; }
+
+function lessonsFor(b) {
+  const B = BOOTH[b];
+  const L = [];
+  L.push({ id: "basic", title: "はじめての会計（カード）", tag: "基本", story: () => story(B.cust[0]) + "<br><span style='font-size:13px;color:#666'>iPad のホーム画面から始めます</span>", fresh: true, steps: () => buySteps(B.basic) });
+  B.lessons.forEach((x, i) => L.push({ id: "b" + i, title: x[0], tag: "練習", story: () => story(x[1]), steps: () => buySteps(x[2]) }));
+  L.push({ id: "keypad", title: "キーパッドは使わない", tag: "ルール", story: () => "値札に無い金額のとき、つい上の「キーパッド」で金額を打ちたくなります。<b>試しにキーパッドを押してみてください。</b>",
+    steps: () => [{ text: "上のタブの <b>キーパッド</b> をタップしてみる", hl: "tab-keypad", ok: e => e.type === "keypad" }, { text: "大きな × の説明を読んで <b>わかった</b> をタップ", hl: "bigx-close", ok: e => e.type === "bigx-close" }],
+    pre: () => ensureApp() });
+  L.push({ id: "lib", title: "商品が見つからないとき", tag: "例外", story: () => story(`${IT[B.libFind].name} をください。カードで。`) + "<br>ページで見つからないときは「商品ライブラリ」からカテゴリで探せます。",
+    steps: () => buySteps([[B.libFind, 1, IT[B.libFind].kind === "custom" ? 1 : null]], { viaLibrary: B.libFind }), pre: () => ensureApp() });
+  L.push({ id: "fix", title: "打ち間違えたとき（カートを消す）", tag: "例外", story: () => "間違えて商品を入れてしまいました。<b>カートを空にしてやり直します。</b>",
+    pre: () => { ensureApp(); S.tab = B.home; const ids = D.pages[B.home].ids.filter(i => IT[i].kind === "single"); addToCart(ids[0], "", cents(IT[ids[0]].price)); addToCart(ids[0], "", cents(IT[ids[0]].price)); addToCart(ids[1] || ids[0], "", cents(IT[ids[1] || ids[0]].price)); },
+    steps: () => [{ text: "<b>売上を確認</b> をタップ（間違えた商品が入っている）", hl: "review", ok: e => e.type === "open-cart" },
+      { text: "1つだけ減らすときは、その商品をタップして − で減らせます。今回は全部消すので、右上の <b>•••</b> をタップ", hl: "cart-menu", ok: e => e.type === "cart-menu" },
+      { text: "<b>商品を消去</b> をタップ", hl: "cart-clear", ok: e => e.type === "cart-clear" }] });
+  L.push({ id: "decline", title: "カードが通らないとき", tag: "例外", story: () => story(B.cust[0]) + "<br><span style='font-size:13px;color:#666'>（1枚目のカードは通りません）</span>",
+    pre: () => { ensureApp(); S.forceDecline = 1; }, steps: () => buySteps(B.basic, { decline: true }) });
+  L.push({ id: "refund", title: "返品・払い戻し", tag: "例外", story: () => "さっきカードで買ったお客さんが「やっぱり要らない」と返しに来ました。<b>払い戻し</b>をします。<br><span style='font-size:13px;color:#666'>分からないときは責任者を呼んでも構いません。</span>",
+    pre: () => { ensureApp(); if (!S.txns.some(t => t.kind === "sale" && !S.txns.some(r => r.of === t.id))) { const [id] = B.basic[0]; S.txns.push({ id: S.seq++, kind: "sale", total: cents(IT[id].price), lines: [{ key: id, id, vname: "", price: cents(IT[id].price), qty: 1, name: IT[id].name }], time: now() }); } },
+    steps: () => {
+      const t = [...S.txns].reverse().find(x => x.kind === "sale" && !S.txns.some(r => r.of === x.id));
+      return [{ text: "下の <b>お取引</b> をタップ", hl: "nav-txns", ok: e => e.type === "nav" && e.v === "txns" },
+        { text: `一覧から払い戻す取引（${money(t.total)}・${t.time}）をタップ`, hl: "txn-" + t.id, ok: e => e.type === "sel-txn" ? (e.v === t.id ? true : "その取引ではありません") : false, alsoOk: () => S.selTxn === t.id && S.nav === "txns" },
+        { text: "<b>払い戻し</b> をタップ", hl: "refund-btn", ok: e => e.type === "refund-open" ? (S.selTxn === t.id ? true : "払い戻す取引を選び直してください") : false },
+        { text: "<b>すべての商品を選択</b> をタップ（一部だけ返すときは、その商品だけをタップ）", hl: "refund-all", ok: e => e.type === "refund-all" && e.v },
+        { text: "右上の <b>次へ</b> をタップ", hl: "refund-next", ok: e => e.type === "refund-next" },
+        { text: "理由で <b>返品</b> をタップ", hl: "reason-返品", ok: e => e.type === "refund-reason" && e.v === "返品" },
+        { text: "下の <b>払い戻す</b> ボタンをタップ。お金は元のカードに戻ります", hl: "refund-submit", ok: e => e.type === "refund-done" },
+        { text: "下の <b>お会計</b> をタップして、会計の画面に戻る", hl: "nav-checkout", ok: e => e.type === "nav" && e.v === "checkout" }];
+    } });
+  L.push({ id: "quiz", title: "現金のお客さん・まとめクイズ", tag: "クイズ", quiz: QUIZ });
+  return L;
+}
+function ensureApp() { if (S.screen !== "app") { S.screen = "app"; S.nav = "checkout"; } S.tab = BOOTH[Lesson.booth].home; S.lib = []; }
+
+const QUIZ = [
+  { q: "お客さんが「現金で」と $10 札を出しました（品物は $3）。どうする？", o: ["iPad で商品をタップして会計する", "iPad は使わず、現金箱で受け取って $7 のお釣りを渡す"], a: 1, e: "現金のお客さんは <b>Square を使いません</b>。そのコーナーの現金箱で受け取り、お釣りを渡します（現金は閉店後に箱ごとに数えます）。" },
+  { q: "「本 $3 は現金で、パーカー $30 はカードで」と言われました。", o: ["両方をカートに入れてカードで会計", "パーカーだけカートに入れてカードで会計し、本の $3 は現金箱へ"], a: 1, e: "カートには<b>カードで払う品だけ</b>を入れます。" },
+  { q: "値札に「$7」と書かれた、ボタンに無い品。カードで払いたいそうです。", o: ["上の「キーパッド」で 7 と打つ", "そのコーナーの「カスタム価格」をタップして $7.00 を入れる"], a: 1, e: "キーパッドの金額はどのコーナーの売上か分からなくなります。<b>カスタム価格</b>の商品を使います。" },
+  { q: "画面の上が黄色くなり「オフライン決済が有効です」と出ました。", o: ["カードはそのまま受けてよい。通信が戻るまでアプリからログアウトしない", "すぐにアプリからログアウトしてやり直す"], a: 0, e: "オフラインでもカードは受けられます。<b>ログアウトすると、オフラインで受けた支払いが消えます</b>。高額のカードは現金を勧めます。" },
+  { q: "会計したあとで、打ち間違いに気づきました。", o: ["「お取引」→ その取引 →「払い戻し」で払い戻してから、正しく会計し直す（分からなければ責任者を呼ぶ）", "そのままにしておく"], a: 0, e: "払い戻しは各担当がしてよいです。お金は元のカードに戻ります。" },
+];
+
+window.__S = S;
+const Lesson = window.__L = {
+  booth: null, list: [], cur: null, step: 0, steps: [], quizI: 0, quizAns: null,
+  hl() { const s = this.steps[this.step]; return this.cur && !this.cur.quiz && s ? s.hl : null; },
+  check(ev) {
+    if (!this.cur || this.cur.quiz) return true;
+    const s = this.steps[this.step]; if (!s) return true;
+    const r = s.ok(ev);
+    if (r === true) { setTimeout(() => this.next(), 0); return true; }
+    return r || true;
+  },
+  after() { const s = this.steps[this.step]; if (s && s.alsoOk && s.alsoOk()) this.next(); applyHighlight(); },
+  next() {
+    this.step++;
+    const s = this.steps[this.step]; if (s && s.alsoOk && s.alsoOk()) return this.next();
+    if (this.step >= this.steps.length) this.finish(); else Panel.lesson(); applyHighlight();
+  },
+  start(l) {
+    this.cur = l; this.step = 0; this.quizI = 0; this.quizAns = null;
+    S.modal = null; S.menu = false; S.pay = null; S.refund = null; S.cart = []; S.forceDecline = 0; S.lib = [];
+    S.tab = BOOTH[this.booth].home; if (S.screen === "app") S.nav = "checkout";
+    if (l.fresh) S.screen = "home";
+    if (l.pre) l.pre();
+    this.steps = l.quiz ? [] : l.steps();
+    render(); Panel.lesson();
+  },
+  cover() {
+    const i = this.list.indexOf(this.cur), nx = this.list[i + 1];
+    const d = document.createElement("div"); d.className = "donecover";
+    d.innerHTML = `<div class="e">🎉</div><h2>できました！</h2><p>「${esc(this.cur.title)}」が終わりました</p>`
+      + (nx ? `<button class="nx blink" id="c-next">次の練習：${esc(nx.title)} →</button>` : `<button class="nx blink" id="c-menu">このブースの練習はすべて完了！ 一覧へ</button>`)
+      + (nx ? `<button class="sub" id="c-menu">練習の一覧へ</button>` : "");
+    $("#screen").appendChild(d);
+    if (nx) d.querySelector("#c-next").onclick = () => this.start(nx);
+    d.querySelector("#c-menu").onclick = () => { d.remove(); Panel.menu(); };
+  },
+  finish() { const done = JSON.parse(localStorage.getItem("sq26done") || "{}"); done[this.booth + ":" + this.cur.id] = 1; localStorage.setItem("sq26done", JSON.stringify(done)); Panel.complete(); applyHighlight(); this.cover(); },
+  isDone(id) { return !!JSON.parse(localStorage.getItem("sq26done") || "{}")[this.booth + ":" + id]; },
+};
+
+const Panel = {
+  el: $("#panel"),
+  home() {
+    document.querySelectorAll(".donecover").forEach(e => e.remove());
+    $("#mini").className = ""; $("#mini").innerHTML = "";
+    Lesson.cur = null; Lesson.steps = [];
+    this.el.innerHTML = `<div class="p-head"><div class="kicker">ダラス日本人会バザー2026　会計担当の練習</div><h1>Square で会計してみよう</h1></div>
+      <div class="p-body"><p style="margin:0 0 10px;font-size:15px;line-height:1.6">当日あなたが担当する<b>ブース</b>を選んでください。そのブースの商品で、カード会計の練習をします。</p>
+      ${[1,2,3,4].map(n => `<button class="btn big" data-booth="${n}">${SEC[n].name.slice(3)}<small>${esc(SEC[n].ipad)}</small></button>`).join("")}
+      <div class="rule"><b>現金のお客さんは iPad を使いません。</b>現金箱で受け取ってお釣りを渡すだけです。Square で会計するのはカードのお客さんだけです。</div>
+      <div class="note">この練習画面は、バザー用 iPad の実際の画面（12/3 撮影）と Square のヘルプをもとに再現したものです。決済完了・払い戻しの画面など一部は実物と違うことがあります。本物の決済は行われません。</div>
+      <div class="note">スマホでは、次にやることが iPad の上に出ます。カードをタッチする場面では、右下にカードリーダーが出てきます。パソコンでもスマホでも使えます。右（スマホでは下）の iPad の画面を、本物と同じようにタップして進めます。オレンジ色の枠が次に押す場所です。</div></div>`;
+    this.el.querySelectorAll("[data-booth]").forEach(b => b.onclick = () => { Lesson.booth = +b.dataset.booth; Lesson.list = lessonsFor(Lesson.booth); S.screen = "home"; S.tab = BOOTH[Lesson.booth].home; S.cart = []; S.modal = null; S.pay = null; render(); this.menu(); });
+  },
+  menu() {
+    document.querySelectorAll(".donecover").forEach(e => e.remove());
+    $("#mini").className = ""; $("#mini").innerHTML = "";
+    Lesson.cur = null; Lesson.steps = []; applyHighlight();
+    const n = Lesson.list.filter(l => Lesson.isDone(l.id)).length;
+    this.el.innerHTML = `<div class="p-head"><div class="kicker">担当ブース：${esc(SEC[Lesson.booth].name)}（${n}/${Lesson.list.length} 完了）</div><h1>練習を選ぶ</h1></div>
+      <div class="p-body">${Lesson.list.map((l, i) => `<button class="lesson-row ${Lesson.isDone(l.id) ? "done" : ""}" data-l="${i}"><span class="mark">${Lesson.isDone(l.id) ? "✓" : i + 1}</span>${esc(l.title)}<span class="tag">${l.tag}</span></button>`).join("")}
+      <div class="note">上から順にやると、基本 → 例外 → クイズ の順に覚えられます。全部で10〜15分ほどです。<br>終わったら iPad を自由に触って練習することもできます（レッスンを選ばずに操作してOK）。</div></div>
+      <div class="p-foot"><button class="btn" id="b-back">← ブースを選び直す</button></div>`;
+    this.el.querySelectorAll("[data-l]").forEach(b => b.onclick = () => Lesson.start(Lesson.list[+b.dataset.l]));
+    $("#b-back").onclick = () => this.home();
+  },
+  lesson() {
+    const l = Lesson.cur;
+    if (l.quiz) return this.quiz();
+    this.el.innerHTML = `<div class="p-head"><div class="kicker">${esc(SEC[Lesson.booth].name)}｜${l.tag}</div><h1>${esc(l.title)}</h1></div>
+      <div class="p-body"><div class="story">${l.story()}</div>
+      <ol class="steps">${Lesson.steps.map((s, i) => `<li class="${i < Lesson.step ? "done" : i === Lesson.step ? "cur" : ""}">${s.text}</li>`).join("")}</ol></div>
+      <div class="p-foot"><button class="btn" id="b-menu">← 練習の一覧</button><button class="btn" id="b-retry">最初からやり直す</button></div>`;
+    $("#b-menu").onclick = () => this.menu(); $("#b-retry").onclick = () => Lesson.start(l);
+    const st = Lesson.steps[Lesson.step];
+    $("#mini").className = st ? "on" : ""; $("#mini").innerHTML = st ? `<span class="n">${Lesson.step + 1}/${Lesson.steps.length}</span>${st.text}` : "";
+    const cur = this.el.querySelector(".steps li.cur"); if (cur) cur.scrollIntoView({ block: "nearest" });
+  },
+  complete() {
+    $("#mini").className = ""; $("#mini").innerHTML = "";
+    const i = Lesson.list.indexOf(Lesson.cur), nx = Lesson.list[i + 1];
+    this.el.innerHTML = `<div class="p-head"><div class="kicker">${esc(SEC[Lesson.booth].name)}</div><h1>${esc(Lesson.cur.title)}</h1></div>
+      <div class="p-body"><div class="complete"><div class="big">🎉</div><p style="font-size:17px;font-weight:700">できました！</p></div>
+      ${nx ? `<button class="btn primary big blink" id="b-next">次の練習：${esc(nx.title)} →</button>` : `<p style="font-size:15px;line-height:1.6">このブースの練習はすべて終わりました。当日は、各iPadの横に置く「会計担当マニュアル」も見てください。</p>`}</div>
+      <div class="p-foot"><button class="btn" id="b-menu">← 練習の一覧</button><button class="btn" id="b-retry">もう一度</button></div>`;
+    if (nx) $("#b-next").onclick = () => Lesson.start(nx);
+    $("#b-menu").onclick = () => this.menu(); $("#b-retry").onclick = () => Lesson.start(Lesson.cur);
+  },
+  quiz() {
+    $("#mini").className = ""; $("#mini").innerHTML = "";
+    const Q = Lesson.cur.quiz, k = Lesson.quizI, q = Q[k], a = Lesson.quizAns;
+    this.el.innerHTML = `<div class="p-head"><div class="kicker">クイズ ${k + 1} / ${Q.length}</div><h1>${esc(Lesson.cur.title)}</h1></div>
+      <div class="p-body"><div class="quiz-q">${q.q}</div>
+      ${q.o.map((o, i) => `<button class="quiz-opt ${a == null ? "" : i === q.a ? "right" : i === a ? "wrong" : ""}" data-o="${i}">${o}</button>`).join("")}
+      ${a == null ? "" : `<div class="quiz-exp">${a === q.a ? "⭕ 正解！ " : "❌ ちがいます。 "}${q.e}</div><button class="btn primary big" id="b-qn" style="margin-top:10px">${k + 1 < Q.length ? "次の問題 →" : "おわり"}</button>`}</div>
+      <div class="p-foot"><button class="btn" id="b-menu">← 練習の一覧</button></div>`;
+    if (a == null) this.el.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { Lesson.quizAns = +b.dataset.o; this.quiz(); });
+    else $("#b-qn").onclick = () => { if (k + 1 < Q.length) { Lesson.quizI++; Lesson.quizAns = null; this.quiz(); } else Lesson.finish(); };
+    $("#b-menu").onclick = () => this.menu();
+  },
+};
+
+fit(); render(); Panel.home();
+</script>
+</body>
+</html>
